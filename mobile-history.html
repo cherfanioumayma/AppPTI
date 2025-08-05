@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTI Mobile - Historique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+        }
+        
+        .mobile-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        
+        .page-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .filter-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        
+        .main-content {
+            padding: 20px;
+        }
+        
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .filter-chip {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-chip.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .alert-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #e74c3c;
+            transition: all 0.3s ease;
+        }
+        
+        .alert-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        
+        .alert-card.manual {
+            border-left-color: #e74c3c;
+        }
+        
+        .alert-card.automatic {
+            border-left-color: #f39c12;
+        }
+        
+        .alert-card.test {
+            border-left-color: #3498db;
+        }
+        
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .alert-type {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .alert-type.manual {
+            color: #e74c3c;
+        }
+        
+        .alert-type.automatic {
+            color: #f39c12;
+        }
+        
+        .alert-type.test {
+            color: #3498db;
+        }
+        
+        .alert-time {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+        
+        .alert-details {
+            margin-bottom: 15px;
+        }
+        
+        .alert-location {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .alert-status {
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background: #2ecc71;
+            color: white;
+            display: inline-block;
+        }
+        
+        .alert-status.pending {
+            background: #f39c12;
+        }
+        
+        .alert-status.resolved {
+            background: #2ecc71;
+        }
+        
+        .alert-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn.primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .action-btn.secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-1px);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #7f8c8d;
+        }
+        
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .empty-text {
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        
+        .empty-subtext {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        @media (max-width: 400px) {
+            .mobile-container {
+                max-width: 100%;
+            }
+            
+            .filter-bar {
+                padding: 0 10px 10px;
+            }
+            
+            .main-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <button class="back-btn" onclick="goBack()">← Retour</button>
+                <h1 class="page-title">Historique des Alertes</h1>
+                <button class="filter-btn" onclick="showFilters()">🔍</button>
+            </div>
+        </div>
+        
+        <!-- Contenu principal -->
+        <div class="main-content">
+            <!-- Filtres -->
+            <div class="filter-bar">
+                <div class="filter-chip active" onclick="filterAlerts('all')">Toutes</div>
+                <div class="filter-chip" onclick="filterAlerts('manual')">Manuelles</div>
+                <div class="filter-chip" onclick="filterAlerts('automatic')">Automatiques</div>
+                <div class="filter-chip" onclick="filterAlerts('test')">Tests</div>
+                <div class="filter-chip" onclick="filterAlerts('today')">Aujourd'hui</div>
+                <div class="filter-chip" onclick="filterAlerts('week')">Cette semaine</div>
+            </div>
+            
+            <!-- Liste des alertes -->
+            <div class="alert-list" id="alertList">
+                <div class="alert-card manual">
+                    <div class="alert-header">
+                        <div class="alert-type manual">
+                            🚨 SOS Manuel
+                        </div>
+                        <div class="alert-time">Aujourd'hui, 14:30</div>
+                    </div>
+                    <div class="alert-details">
+                        <div class="alert-location">
+                            📍 48.8566° N, 2.3522° E - Paris
+                        </div>
+                        <span class="alert-status resolved">Résolue</span>
+                    </div>
+                    <div class="alert-actions">
+                        <button class="action-btn secondary" onclick="playAudio('alert1')">🎵 Audio</button>
+                        <button class="action-btn primary" onclick="viewDetails('alert1')">Détails</button>
+                    </div>
+                </div>
+                
+                <div class="alert-card automatic">
+                    <div class="alert-header">
+                        <div class="alert-type automatic">
+                            ⚠️ Détection Automatique
+                        </div>
+                        <div class="alert-time">Hier, 16:45</div>
+                    </div>
+                    <div class="alert-details">
+                        <div class="alert-location">
+                            📍 48.8584° N, 2.2945° E - Paris
+                        </div>
+                        <span class="alert-status resolved">Résolue</span>
+                    </div>
+                    <div class="alert-actions">
+                        <button class="action-btn secondary" onclick="playAudio('alert2')">🎵 Audio</button>
+                        <button class="action-btn primary" onclick="viewDetails('alert2')">Détails</button>
+                    </div>
+                </div>
+                
+                <div class="alert-card test">
+                    <div class="alert-header">
+                        <div class="alert-type test">
+                            ℹ️ Test
+                        </div>
+                        <div class="alert-time">Il y a 2 jours</div>
+                    </div>
+                    <div class="alert-details">
+                        <div class="alert-location">
+                            📍 48.8606° N, 2.3376° E - Paris
+                        </div>
+                        <span class="alert-status resolved">Résolue</span>
+                    </div>
+                    <div class="alert-actions">
+                        <button class="action-btn secondary" onclick="playAudio('alert3')">🎵 Audio</button>
+                        <button class="action-btn primary" onclick="viewDetails('alert3')">Détails</button>
+                    </div>
+                </div>
+                
+                <div class="alert-card manual">
+                    <div class="alert-header">
+                        <div class="alert-type manual">
+                            🚨 SOS Manuel
+                        </div>
+                        <div class="alert-time">Il y a 3 jours</div>
+                    </div>
+                    <div class="alert-details">
+                        <div class="alert-location">
+                            📍 48.8566° N, 2.3522° E - Paris
+                        </div>
+                        <span class="alert-status resolved">Résolue</span>
+                    </div>
+                    <div class="alert-actions">
+                        <button class="action-btn secondary" onclick="playAudio('alert4')">🎵 Audio</button>
+                        <button class="action-btn primary" onclick="viewDetails('alert4')">Détails</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFilter = 'all';
+        
+        // Retour à la page précédente
+        function goBack() {
+            window.location.href = 'mobile-dashboard.html';
+        }
+        
+        // Afficher les filtres
+        function showFilters() {
+            alert('Filtres avancés :\n• Par date\n• Par type d\'alerte\n• Par statut\n• Par localisation');
+        }
+        
+        // Filtrer les alertes
+        function filterAlerts(filter) {
+            currentFilter = filter;
+            
+            // Mettre à jour les chips actifs
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Simulation de filtrage
+            console.log(`Filtrage des alertes par: ${filter}`);
+            
+            // Ici on pourrait filtrer les alertes côté client ou faire une requête serveur
+            alert(`Filtrage des alertes par: ${filter}\n\nFonctionnalité de filtrage en cours de développement...`);
+        }
+        
+        // Jouer l'audio
+        function playAudio(alertId) {
+            alert(`Lecture de l'enregistrement audio pour l'alerte ${alertId}\n\nSimulation d'un enregistrement de 30 secondes...`);
+        }
+        
+        // Voir les détails
+        function viewDetails(alertId) {
+            alert(`Détails de l'alerte ${alertId}\n\n• Type: SOS Manuel\n• Position GPS précise\n• Durée de l'enregistrement\n• Actions effectuées\n• Temps de réponse\n• Statut de résolution`);
+        }
+        
+        // Simulation de nouvelles alertes
+        setInterval(() => {
+            const random = Math.random();
+            if (random > 0.98) {
+                console.log('🆕 Nouvelle alerte ajoutée à l\'historique');
+            }
+        }, 10000);
+    </script>
+</body>
+</html> 
